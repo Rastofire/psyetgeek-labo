@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Psyanon — anonymiser une note clinique</title>
+<style>body { margin: 0; padding: 24px 16px 48px; background: #fbfcfc; }</style>
+</head>
+<body>
+<!-- Psyanon : anonymisation de notes cliniques, 100 % dans le navigateur (psyetgeek.com) -->
+<style>
+/* Psyanon — styles, tous limités au conteneur #psyanon pour s'intégrer dans une page WordPress. */
+#psyanon {
+  --pa-ink: #1d2b2e;
+  --pa-muted: #5b6b6f;
+  --pa-line: #d5dfe1;
+  --pa-bg: #f6f9f9;
+  --pa-card: #ffffff;
+  --pa-accent: #1f6f78;
+  --pa-accent-ink: #ffffff;
+  --pa-direct: #c0392b;
+  --pa-direct-bg: #fdecea;
+  --pa-indirect: #b9770e;
+  --pa-indirect-bg: #fdf3e1;
+  --pa-check: #4a6fa5;
+  --pa-check-bg: #eaf0f8;
+  --pa-done: #2e7d4f;
+  --pa-done-bg: #e6f4ec;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--pa-ink);
+  max-width: 1180px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  text-align: left;
+}
+#psyanon *, #psyanon *::before, #psyanon *::after { box-sizing: border-box; }
+#psyanon h2, #psyanon h3, #psyanon h4 { color: var(--pa-ink); margin: 0 0 .4em; line-height: 1.25; font-family: inherit; }
+#psyanon h2 { font-size: 1.6em; }
+#psyanon h3 { font-size: 1.15em; }
+#psyanon h4 { font-size: 1em; }
+#psyanon p { margin: 0 0 .7em; }
+#psyanon .pa-head { margin-bottom: 1em; }
+#psyanon .pa-head h2 { display: flex; align-items: center; gap: .45em; }
+#psyanon .pa-logo {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.7em; height: 1.7em; border-radius: .35em;
+  background: var(--pa-accent); color: var(--pa-accent-ink); font-size: .75em; font-weight: 700;
+}
+#psyanon .pa-lead { color: var(--pa-muted); max-width: 60em; }
+#psyanon .pa-privacy {
+  border-left: 4px solid var(--pa-accent); background: var(--pa-bg);
+  padding: .6em .9em; border-radius: 0 .4em .4em 0; font-size: .93em; margin: .6em 0 1.2em;
+}
+#psyanon .pa-toolbar { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; margin: .6em 0; }
+#psyanon .pa-toolbar .pa-spacer { flex: 1; }
+#psyanon button {
+  font: inherit; font-size: .93em; cursor: pointer; border-radius: .4em;
+  border: 1px solid var(--pa-line); background: var(--pa-card); color: var(--pa-ink);
+  padding: .45em .9em; line-height: 1.3;
+}
+#psyanon button:hover { border-color: var(--pa-accent); }
+#psyanon button:focus-visible, #psyanon textarea:focus-visible, #psyanon input:focus-visible, #psyanon select:focus-visible, #psyanon mark:focus-visible {
+  outline: 3px solid rgba(31, 111, 120, .35); outline-offset: 1px;
+}
+#psyanon button.pa-primary { background: var(--pa-accent); color: var(--pa-accent-ink); border-color: var(--pa-accent); font-weight: 600; }
+#psyanon button.pa-small { font-size: .85em; padding: .3em .65em; }
+#psyanon button[disabled] { opacity: .5; cursor: default; }
+#psyanon select, #psyanon input[type=text] {
+  font: inherit; font-size: .93em; border: 1px solid var(--pa-line); border-radius: .4em; padding: .35em .5em; background: #fff; color: var(--pa-ink);
+}
+#psyanon label.pa-inline { display: inline-flex; align-items: center; gap: .35em; font-size: .93em; color: var(--pa-muted); }
+#psyanon textarea {
+  width: 100%; min-height: 260px; resize: vertical; font: inherit; font-size: .95em; line-height: 1.6;
+  border: 1px solid var(--pa-line); border-radius: .5em; padding: .8em; background: #fff; color: var(--pa-ink);
+}
+#psyanon .pa-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.2em; align-items: start; }
+@media (max-width: 860px) { #psyanon .pa-grid { grid-template-columns: 1fr; } }
+#psyanon .pa-panel { background: var(--pa-card); border: 1px solid var(--pa-line); border-radius: .6em; padding: 1em; }
+#psyanon .pa-panel + .pa-panel { margin-top: 1em; }
+#psyanon .pa-view {
+  white-space: pre-wrap; word-wrap: break-word; font-size: .95em; line-height: 1.75;
+  min-height: 200px; max-height: 70vh; overflow: auto;
+}
+#psyanon mark {
+  background: transparent; color: inherit; cursor: pointer; padding: 0 1px; border-radius: 2px;
+  text-decoration-line: underline; text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
+#psyanon mark.pa-direct { text-decoration-color: var(--pa-direct); text-decoration-style: solid; background: var(--pa-direct-bg); }
+#psyanon mark.pa-indirect { text-decoration-color: var(--pa-indirect); text-decoration-style: solid; background: var(--pa-indirect-bg); }
+#psyanon mark.pa-check { text-decoration-color: var(--pa-check); text-decoration-style: dashed; background: var(--pa-check-bg); }
+#psyanon mark.pa-applied { text-decoration: none; background: var(--pa-done-bg); color: var(--pa-done); font-weight: 600; }
+#psyanon mark.pa-ignored { text-decoration: none; background: transparent; cursor: pointer; }
+#psyanon mark.pa-active { outline: 2px solid var(--pa-accent); }
+#psyanon .pa-legend { display: flex; flex-wrap: wrap; gap: .9em; font-size: .85em; color: var(--pa-muted); margin: .3em 0 .7em; }
+#psyanon .pa-legend span::before { content: ""; display: inline-block; width: 1.4em; height: .35em; margin-right: .35em; vertical-align: middle; border-radius: 2px; }
+#psyanon .pa-legend .l-direct::before { background: var(--pa-direct); }
+#psyanon .pa-legend .l-indirect::before { background: var(--pa-indirect); }
+#psyanon .pa-legend .l-check::before { background: var(--pa-check); }
+#psyanon .pa-legend .l-done::before { background: var(--pa-done); }
+#psyanon .pa-summary { font-size: .9em; color: var(--pa-muted); }
+#psyanon .pa-cards { display: flex; flex-direction: column; gap: .7em; max-height: 70vh; overflow: auto; padding-right: .2em; }
+#psyanon .pa-card { border: 1px solid var(--pa-line); border-left-width: 4px; border-radius: .5em; padding: .7em .8em; background: #fff; }
+#psyanon .pa-card.pa-direct { border-left-color: var(--pa-direct); }
+#psyanon .pa-card.pa-indirect { border-left-color: var(--pa-indirect); }
+#psyanon .pa-card.pa-check { border-left-color: var(--pa-check); }
+#psyanon .pa-card.pa-is-applied { border-left-color: var(--pa-done); background: #fbfefc; }
+#psyanon .pa-card.pa-is-ignored { opacity: .6; }
+#psyanon .pa-card.pa-active { box-shadow: 0 0 0 2px var(--pa-accent); }
+#psyanon .pa-card-top { display: flex; gap: .5em; align-items: baseline; flex-wrap: wrap; margin-bottom: .3em; }
+#psyanon .pa-badge { font-size: .75em; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: .1em .5em; border-radius: 1em; }
+#psyanon .pa-badge.pa-direct { background: var(--pa-direct-bg); color: var(--pa-direct); }
+#psyanon .pa-badge.pa-indirect { background: var(--pa-indirect-bg); color: var(--pa-indirect); }
+#psyanon .pa-badge.pa-check { background: var(--pa-check-bg); color: var(--pa-check); }
+#psyanon .pa-excerpt { font-weight: 600; }
+#psyanon .pa-why { font-size: .88em; color: var(--pa-muted); margin: .2em 0 .5em; }
+#psyanon .pa-fix { display: flex; gap: .4em; align-items: center; flex-wrap: wrap; }
+#psyanon .pa-fix input { flex: 1 1 10em; min-width: 8em; }
+#psyanon .pa-status { font-size: .82em; font-weight: 600; }
+#psyanon .pa-status.ok { color: var(--pa-done); }
+#psyanon .pa-output { white-space: pre-wrap; word-wrap: break-word; background: var(--pa-bg); border-radius: .5em; padding: .8em; font-size: .93em; max-height: 50vh; overflow: auto; }
+#psyanon table.pa-table { width: 100%; border-collapse: collapse; font-size: .88em; }
+#psyanon table.pa-table th, #psyanon table.pa-table td { border-bottom: 1px solid var(--pa-line); padding: .3em .4em; text-align: left; }
+#psyanon .pa-warning { font-size: .86em; color: #7a4b00; background: var(--pa-indirect-bg); border-radius: .4em; padding: .5em .7em; margin: .5em 0; }
+#psyanon details { margin-top: 1.4em; border-top: 1px solid var(--pa-line); padding-top: .8em; }
+#psyanon details summary { cursor: pointer; font-weight: 600; }
+#psyanon details ul { margin: .4em 0 .8em 1.2em; padding: 0; }
+#psyanon details li { margin: .2em 0; }
+#psyanon .pa-toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--pa-ink); color: #fff;
+  padding: .55em 1em; border-radius: .5em; font-size: .9em; z-index: 99999; opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+#psyanon .pa-toast.show { opacity: 1; }
+#psyanon .pa-hidden { display: none !important; }
+#psyanon .pa-foot { font-size: .82em; color: var(--pa-muted); margin-top: 1.2em; }
+</style>
+<div id="psyanon" lang="fr">
+  <div class="pa-head">
+    <h2><span class="pa-logo" aria-hidden="true">/Ψ</span> Psyanon</h2>
+    <p class="pa-lead">Repérez dans une note clinique les passages qui permettent de reconnaître une personne, comprenez pourquoi, et remplacez-les avant de partager le texte (supervision, intervision, publication, outil d'IA).</p>
+    <p class="pa-privacy"><strong>Confidentialité :</strong> l'analyse se fait entièrement dans votre navigateur. Aucun texte n'est envoyé ni enregistré : fermer ou recharger la page efface tout.</p>
+  </div>
+
+  <section id="pa-step-input">
+    <h3>1. Collez votre texte</h3>
+    <textarea id="pa-input" spellcheck="false" placeholder="Collez ici la note, le compte rendu ou la vignette clinique à anonymiser…" aria-label="Texte à anonymiser"></textarea>
+    <div class="pa-toolbar">
+      <button type="button" class="pa-primary" id="pa-analyze">Analyser le texte</button>
+      <button type="button" id="pa-example">Charger un exemple fictif</button>
+      <button type="button" id="pa-clear">Effacer</button>
+      <span class="pa-spacer"></span>
+      <label class="pa-inline" for="pa-mode">Correction proposée :
+        <select id="pa-mode">
+          <option value="pseudo">Pseudonymiser (Prénom 1, Ville 1…)</option>
+          <option value="general">Généraliser (30-39 ans, mars 2024…)</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section id="pa-step-review" class="pa-hidden">
+    <h3>2. Vérifiez les passages soulignés</h3>
+    <div class="pa-grid">
+      <div>
+        <div class="pa-panel">
+          <div class="pa-toolbar">
+            <span class="pa-summary" id="pa-summary"></span>
+            <span class="pa-spacer"></span>
+            <button type="button" class="pa-small" id="pa-add-selection" title="Sélectionnez un passage dans le texte ci-dessous, puis cliquez ici">Ajouter la sélection</button>
+            <button type="button" class="pa-small" id="pa-edit">Modifier le texte</button>
+          </div>
+          <div class="pa-legend">
+            <span class="l-direct">Identifiant direct</span>
+            <span class="l-indirect">Identifiant indirect</span>
+            <span class="l-check">À vérifier</span>
+            <span class="l-done">Corrigé</span>
+          </div>
+          <div class="pa-view" id="pa-view" tabindex="0" aria-label="Texte analysé, passages à anonymiser soulignés"></div>
+        </div>
+      </div>
+      <div>
+        <div class="pa-panel">
+          <div class="pa-toolbar">
+            <h4 style="margin:0">Propositions</h4>
+            <span class="pa-spacer"></span>
+            <button type="button" class="pa-small pa-primary" id="pa-apply-all">Tout appliquer</button>
+            <button type="button" class="pa-small" id="pa-reset-all">Tout annuler</button>
+          </div>
+          <div class="pa-cards" id="pa-cards" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pa-step-output" class="pa-hidden">
+    <h3>3. Texte anonymisé</h3>
+    <div class="pa-panel">
+      <div class="pa-output" id="pa-output"></div>
+      <div class="pa-toolbar">
+        <button type="button" class="pa-primary" id="pa-copy">Copier le texte</button>
+        <button type="button" id="pa-download">Télécharger (.txt)</button>
+      </div>
+      <p class="pa-warning">Relisez toujours le résultat : la détection automatique ne repère pas tout (surnoms, détails cliniques rares, événement médiatisé, profession très spécifique…).</p>
+    </div>
+    <div class="pa-panel" id="pa-map-panel">
+      <h4>Table de correspondance</h4>
+      <p class="pa-summary">Elle permet de retrouver les éléments d'origine. Tant qu'elle existe, le texte est <strong>pseudonymisé</strong> et non anonyme : conservez-la séparément et de façon sécurisée, ou ne la conservez pas.</p>
+      <div id="pa-map"></div>
+      <div class="pa-toolbar">
+        <button type="button" class="pa-small" id="pa-download-map">Télécharger la table (.csv)</button>
+      </div>
+    </div>
+  </section>
+
+  <details>
+    <summary>Comprendre : anonymiser ou pseudonymiser ?</summary>
+    <ul>
+      <li><strong>Identifiant direct</strong> : nom, prénom, adresse, téléphone, courriel, numéro de sécurité sociale… Il désigne la personne à lui seul.</li>
+      <li><strong>Identifiant indirect</strong> (ou quasi-identifiant) : âge précis, ville, établissement, date d'un événement, profession. Seul, il ne désigne personne ; combiné à d'autres, il suffit souvent à reconnaître quelqu'un, surtout pour un proche ou un collègue.</li>
+      <li><strong>Pseudonymiser</strong> (RGPD, art. 4) : remplacer les identifiants par des codes, la correspondance étant conservée à part. Les données restent des données personnelles, et des données de santé (art. 9) quand elles concernent la santé.</li>
+      <li><strong>Anonymiser</strong> (RGPD, considérant 26) : rendre la réidentification impossible par tout moyen raisonnable, de façon irréversible. Il faut alors aussi supprimer la table de correspondance et vérifier qu'aucune combinaison de détails ne permet de reconnaître la personne.</li>
+      <li>Le contexte compte : une vignette destinée à un groupe de pairs de la même ville demande plus de prudence qu'un exemple théorique.</li>
+    </ul>
+    <p class="pa-summary">Psyanon est une aide au repérage, pas une garantie d'anonymat. La responsabilité de la vérification finale reste celle du professionnel.</p>
+  </details>
+
+  <p class="pa-foot">Psyanon — un outil PsyTools de <a href="https://psyetgeek.com" target="_top">psyetgeek.com</a>. Fonctionne hors ligne, sans cookie ni traceur.</p>
+  <div class="pa-toast" id="pa-toast" role="status"></div>
+</div>
+<script>
+/* Psyanon — listes de référence (prénoms, villes, sigles). Tout reste dans le navigateur. */
+var PSYANON_DATA = (function () {
+  'use strict';
+  var prenoms = (
+    // Prénoms féminins courants en France
+    'Adèle Adeline Adrienne Agathe Agnès Aïcha Aimée Albane Alexandra Alexia Alice Aline Alix Alizée Allison Amandine Amélie Amel Amina Amira Anaïs Anastasia Andréa Angèle Angélique Anna Annabelle Anne Annick Annie Anouk Antoinette Apolline Ariane Armelle Astrid Audrey Aude Aurélie Aurore Axelle Aya ' +
+    'Barbara Béatrice Bénédicte Bérénice Bernadette Blanche Brigitte Camille Capucine Carla Carine Carole Caroline Catherine Cécile Céline Chantal Charlène Charline Charlotte Chiara Chloé Christelle Christiane Christine Claire Clara Clarisse Claudine Clémence Clémentine Cloé Colette Coline Constance Coralie Corinne Cynthia ' +
+    'Danielle Daphné Delphine Denise Diane Dominique Dorothée Eléa Éléa Eléonore Éléonore Élisa Elisa Élise Elise Elodie Élodie Eloïse Éloïse Elsa Émilie Emilie Emma Emmanuelle Estelle Ève Eva Évelyne Fabienne Fanny Fatima Fatou Flavie Flora Florence Francine Françoise Frédérique ' +
+    'Gabrielle Gaëlle Geneviève Georgette Ghislaine Gisèle Hélène Héloïse Hortense Hélèna Ilona Inès Ines Ingrid Irène Isabelle Jacqueline Jade Jeanne Jeannine Jennifer Jessica Joëlle Joséphine Josiane Judith Julia Julie Juliette Justine Karine Katia Khadija Kenza ' +
+    'Laetitia Laëtitia Lana Laura Laure Laurence Léa Leila Leïla Léna Léonie Lila Lili Lilou Lina Line Lisa Lise Lola Lou Louane Louise Lucie Lucille Lucienne Ludivine Lydie Lyna Madeleine Maëlle Maéva Magali Malika Manon Margaux Margot Marguerite Maria Marianne Marie Marie-Claire Marie-Christine Marie-France Marie-Hélène Marine Marion Marjorie Marlène Martine Maryam Maryse Mathilde Maud Maya Mélanie Mélissa Michèle Micheline Mireille Monique Morgane Muriel Myriam ' +
+    'Nadia Nadine Naïma Nathalie Nina Noémie Nora Océane Odette Odile Olivia Ophélie Pascale Patricia Paule Pauline Perrine Pierrette Priscilla Rachel Raphaëlle Rebecca Régine Renée Rosalie Rose Roxane Sabine Sabrina Salomé Samia Sandra Sandrine Sarah Sara Séverine Simone Solène Solange Sonia Sophie Stéphanie Suzanne Sylvie Tatiana Thérèse Valentine Valérie Vanessa Véronique Victoria Victoire Violette Virginie Viviane Yasmine Yvette Yvonne Zoé Zohra ' +
+    // Prénoms masculins courants en France
+    'Aaron Abdel Abdelkader Adam Adrien Ahmed Alain Alban Albert Alexandre Alexis Alfred Ali Amaury Ambroise André Anthony Antoine Antonin Armand Arnaud Arthur Augustin Aurélien Axel Ayoub Baptiste Bastien Benjamin Benoît Benoit Bernard Bertrand Bilal Brice Bruno ' +
+    'Camille Cédric Charles Christian Christophe Claude Clément Corentin Cyril Cyrille Damien Daniel David Denis Didier Dimitri Dominique Dylan Edouard Édouard Elias Éliott Eliott Emile Émile Emmanuel Enzo Eric Éric Erwan Etienne Étienne Evan Fabien Fabrice Félix Fernand Florent Florian Francis François Franck Frédéric ' +
+    'Gabriel Gaël Gaëtan Gaspard Gauthier Geoffrey Georges Gérald Gérard Germain Gilbert Gilles Grégoire Grégory Guillaume Guy Gustave Hamza Henri Hervé Hugo Hugues Ibrahim Ilyes Ismaël Jacques Jean Jean-Baptiste Jean-Claude Jean-François Jean-Louis Jean-Luc Jean-Marc Jean-Marie Jean-Michel Jean-Paul Jean-Pierre Jérémie Jérémy Jérôme Joachim Joël Jonathan Jordan Joseph Josselin Jules Julien Justin ' +
+    'Karim Kévin Kevin Killian Kylian Laurent Léo Léon Léonard Liam Lionel Loïc Louis Luc Luca Lucas Lucien Ludovic Malo Manuel Marc Marcel Marius Martin Mathéo Matheo Mathias Mathieu Mathis Matthieu Maurice Max Maxence Maxime Medhi Mehdi Michel Mickaël Mohamed Mohammed Morgan Moussa Nathan Nicolas Noah Noam Noé Norbert ' +
+    'Octave Olivier Omar Oscar Pascal Patrice Patrick Paul Philippe Pierre Pierre-Louis Quentin Raphaël Raymond Rayan Rémi Rémy René Richard Robert Robin Rodolphe Roger Romain Romuald Ruben Sacha Samir Samuel Sébastien Serge Simon Stéphane Steve Sylvain Teddy Théo Théodore Thibault Thibaut Thierry Thomas Timothée Tom Tristan Valentin Victor Vincent Virgile Walid Xavier Yanis Yann Yannick Yassine Yves Yvon Zacharie Ziad ' +
+    // Prénoms d'autres origines fréquents
+    'Anton Andreï Andrei Ivan Igor Olga Natalia Svetlana Elena Irina Katarina Mateo Mattéo Pablo Diego Carlos Juan José Luis Miguel Carmen Lucia Sofia Giulia Marco Paolo Giovanni Francesca Anna-Lisa Fatoumata Aminata Mamadou Ousmane Kofi Mei Li Chen Yuki Hiroshi Priya Raj Arjun'
+  ).split(/\s+/);
+
+  var villes = (
+    'Paris Marseille Lyon Toulouse Nice Nantes Montpellier Strasbourg Bordeaux Lille Rennes Reims Toulon Grenoble Dijon Angers Nîmes Villeurbanne Clermont-Ferrand Aix-en-Provence Brest Tours Amiens Limoges Annecy Perpignan Boulogne-Billancourt Metz Besançon Orléans Rouen Mulhouse Caen Nancy Argenteuil Montreuil Roubaix Tourcoing Avignon Nanterre Créteil Poitiers Versailles Pau Colombes Vitry-sur-Seine Aulnay-sous-Bois Asnières-sur-Seine La-Rochelle Rochelle Champigny-sur-Marne Antibes Calais Cannes Béziers Colmar Bourges Mérignac Ajaccio Bastia Valence Quimper Lorient Vannes Saint-Malo Saint-Brieuc Saint-Nazaire Saint-Denis Saint-Étienne Saint-Etienne Saint-Quentin Saint-Maur-des-Fossés Le-Havre Havre Le-Mans Mans Troyes Chambéry Niort Angoulême La-Roche-sur-Yon Cholet Laval Lorient Bayonne Biarritz Tarbes Albi Montauban Rodez Agen Périgueux Brive Cahors Carcassonne Narbonne Sète Arles Fréjus Hyères Gap Digne Chartres Évreux Evreux Dieppe Beauvais Compiègne Soissons Laon Charleville-Mézières Châlons-en-Champagne Épinal Epinal Belfort Montbéliard Vesoul Auxerre Nevers Mâcon Chalon-sur-Saône Bourg-en-Bresse Roanne Vienne Valenciennes Douai Lens Arras Dunkerque Cambrai Maubeuge Thionville Sarreguemines Forbach Haguenau Saverne Sélestat Lunéville Verdun Bar-le-Duc Cherbourg Lisieux Alençon Vire Granville Morlaix Lannion Guingamp Pontivy Auray Redon Fougères Vitré Dinan Ancenis Saumur Blois Vendôme Châteauroux Vierzon Montluçon Vichy Moulins Aurillac Le-Puy-en-Velay Mende Millau Figeac Tulle Guéret Ussel Bergerac Sarlat Libourne Arcachon Dax Mont-de-Marsan Lourdes Auch Foix Pamiers Castres Mazamet Lunel Alès Orange Carpentras Cavaillon Salon-de-Provence Martigues Aubagne La-Ciotat Istres Draguignan Grasse Menton Manosque Briançon Annemasse Thonon-les-Bains Chamonix Albertville Aix-les-Bains Bruxelles Liège Namur Charleroi Genève Lausanne Fribourg Neuchâtel Montréal Québec Luxembourg Casablanca Rabat Marrakech Tunis Alger Oran Dakar Abidjan Bamako Kinshasa Londres Berlin Madrid Barcelone Rome Milan Lisbonne Porto Bucarest Varsovie Moscou Kiev Kyiv Istanbul New-York'
+  ).split(/\s+/).map(function (v) { return v.replace(/-/g, function () { return '-'; }); });
+
+  // Sigles et mots à majuscule courants dans les notes, à ne pas signaler.
+  var sigles = (
+    'TCC TAG TOC TSPT PTSD TDAH TDA TSA TCA TPL TPB DSM DSM-5 CIM CIM-10 CIM-11 HAS RGPD EMDR ACT TFP TFP-E DPHP NPO BPO STIPO LPFS MDPH CAF CPAM ALD AME CMU CSS CMP CMPP CATTP CHU CHS EHPAD SAMU SOS IRM ECG EEG SMS PDF OK ADHD BDI BDI-II PHQ PHQ-9 GAD GAD-7 PCL PCL-5 MMSE MOCA MoCA HAD HADS EVA IVG ITT AAH RSA CDI CDD BTS BAC IUT ASE PMI ARS URSSAF SNCF RATP EDF ONU UE USA RDV RV TS IDS ATCD AVC SEP VIH VHC IST MST TV PC CV DRH RH PDG CE CM CP CE1 CE2 CM1 CM2 BEPC DUT DEUG DEA DESS DES IFSI ESAT IME ITEP SESSAD UHSA UMD SPDT SDRE SPI HDT HO SPPI AS ASS ESI JAF JE JAP SPIP PJJ TGI TJ AED AEMO OPP MNA PAI PPS PAP PPRE ULIS SEGPA COVID Covid COVID-19 IA'
+  ).split(/\s+/);
+
+  // Mots qui portent souvent une majuscule sans désigner une personne ni un lieu.
+  var motsCommuns = (
+    'Je Il Elle Ils Elles On Nous Vous Le La Les Un Une Des Du De Au Aux Ce Cette Ces Son Sa Ses Mon Ma Mes Ton Ta Tes Leur Leurs Lors Puis Mais Donc Car Or Ni Et Ou Si Quand Comme Après Avant Depuis Pendant Selon Sans Avec Pour Par Sur Sous Chez Vers Entre Malgré ' +
+    'Patient Patiente Madame Monsieur Mademoiselle Docteur Dr Pr Mme Mlle Me Maître Professeur Dieu Internet France Europe Afrique Asie Amérique Océanie Méditerranée Noël Pâques Toussaint Ramadan Aïd Hanoukka Nouvel An Saint Sainte ' +
+    'Subjectif Objectif Analyse Plan Données Évaluation Présentation Précipitant Pattern Patterns Prédispositions Prédisposition Perpétuants Protecteurs Pronostic Motif Contexte Antécédents Observation Hypothèses Hypothèse Conclusion Synthèse Formulation Transfert Contre-transfert Cadre Consentement Risque Note Séance Entretien Rubrique Pilier Défense Défenses Anxiété Motivation Relation Relations Soi Objet ' +
+    'Freud Klein Winnicott Bion Bowlby Lacan Kernberg Caligor Clarkin Yeomans Sperry Beck Ellis Rogers Jung Adler Young Linehan Fonagy Bateman Ainsworth Main Mahler Kohut Rank Erikson Piaget Vygotski Skinner Pavlov Seligman Bandura Janet Charcot Bleuler Kraepelin Minuchin Bateson Watzlawick Satir Hayes ' +
+    'Lundi Mardi Mercredi Jeudi Vendredi Samedi Dimanche Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre ' +
+    'Facebook Instagram WhatsApp Snapchat TikTok YouTube Google Twitter LinkedIn Netflix Doctolib Ameli Zoom Teams Skype Messenger'
+  ).split(/\s+/);
+
+  var professions = [
+    'maire', 'adjoint au maire', 'adjointe au maire', 'conseiller municipal', 'conseillère municipale', 'député', 'députée', 'sénateur', 'sénatrice', 'ministre', 'préfet', 'préfète',
+    'juge', 'magistrat', 'magistrate', 'procureur', 'procureure', 'commissaire', 'notaire', 'huissier', 'bâtonnier',
+    'PDG', 'directeur général', 'directrice générale', 'chef de service', 'cheffe de service', 'proviseur', 'proviseure', 'principal du collège', 'principale du collège',
+    'footballeur', 'footballeuse', 'sportif de haut niveau', 'sportive de haut niveau', 'joueur professionnel', 'joueuse professionnelle', 'champion', 'championne',
+    'chanteur', 'chanteuse', 'comédien', 'comédienne', 'acteur', 'actrice', 'animateur télé', 'animatrice télé', 'présentateur', 'présentatrice', 'influenceur', 'influenceuse', 'youtubeur', 'youtubeuse', 'écrivain', 'écrivaine',
+    'prêtre', 'curé', 'imam', 'rabbin', 'pasteur', 'pasteure', 'évêque', 'religieuse',
+    'pilote de ligne', 'astronaute', 'chef étoilé', 'cheffe étoilée'
+  ];
+
+  return { prenoms: prenoms, villes: villes, sigles: sigles, motsCommuns: motsCommuns, professions: professions };
+})();
+
+/* Psyanon — repérage des passages identifiants, explications et corrections.
+ * Aucun appel réseau, aucun stockage : tout se passe en mémoire, dans la page. */
+(function () {
+  'use strict';
+  var root = document.getElementById('psyanon');
+  if (!root || root.getAttribute('data-ready')) return;
+  root.setAttribute('data-ready', '1');
+  var D = PSYANON_DATA;
+
+  /* ----------------------------- Catégories ----------------------------- */
+  var CATS = {
+    nom:        { label: 'Nom de personne', level: 'direct', tag: 'Nom', why: 'Identifiant direct : un nom (patient, proche ou professionnel) désigne la personne à lui seul.' },
+    prenom:     { label: 'Prénom', level: 'direct', tag: 'Prénom', why: 'Identifiant direct : un prénom, surtout peu courant ou associé au contexte clinique, permet à un proche ou à un collègue de reconnaître la personne.' },
+    courriel:   { label: 'Adresse électronique', level: 'direct', tag: 'courriel', fixed: true, why: 'Identifiant direct : une adresse électronique renvoie à une seule personne et contient souvent son nom.' },
+    telephone:  { label: 'Téléphone', level: 'direct', tag: 'téléphone', fixed: true, why: 'Identifiant direct : un numéro de téléphone permet de joindre et d\'identifier la personne.' },
+    nir:        { label: 'N° de sécurité sociale', level: 'direct', tag: 'n° de sécurité sociale', fixed: true, why: 'Identifiant direct, et particulièrement sensible : le NIR contient le sexe, l\'année, le mois et le lieu de naissance.' },
+    iban:       { label: 'Coordonnées bancaires', level: 'direct', tag: 'IBAN', fixed: true, why: 'Identifiant direct : des coordonnées bancaires renvoient au titulaire du compte.' },
+    immat:      { label: 'Immatriculation', level: 'direct', tag: 'immatriculation', fixed: true, why: 'Identifiant direct : une plaque d\'immatriculation renvoie au propriétaire du véhicule.' },
+    url:        { label: 'Lien ou identifiant en ligne', level: 'direct', tag: 'lien', fixed: true, why: 'Identifiant direct : un lien, un pseudonyme ou un compte de réseau social mène à la personne.' },
+    adresse:    { label: 'Adresse', level: 'direct', tag: 'adresse', fixed: true, why: 'Identifiant direct : une adresse ou un code postal suivi d\'une commune localise précisément la personne.' },
+    naissance:  { label: 'Date de naissance', level: 'direct', tag: 'date de naissance', fixed: true, why: 'Identifiant direct en pratique : la date de naissance, combinée au sexe et à la commune, suffit à reconnaître la grande majorité des personnes.' },
+    date:       { label: 'Date précise', level: 'indirect', tag: 'date', fixed: true, why: 'Identifiant indirect : une date précise (hospitalisation, accident, séparation) permet de recouper avec d\'autres sources. Le mois et l\'année suffisent souvent.' },
+    age:        { label: 'Âge précis', level: 'indirect', tag: 'âge', fixed: true, why: 'Identifiant indirect : l\'âge exact, combiné au lieu ou à la profession, réduit fortement le nombre de personnes possibles. Une tranche d\'âge suffit en général.' },
+    ville:      { label: 'Lieu', level: 'indirect', tag: 'Ville', why: 'Identifiant indirect : un lieu précis, surtout une petite commune ou un quartier, restreint le cercle des personnes concernées.' },
+    etab:       { label: 'Établissement', level: 'indirect', tag: 'Établissement', why: 'Identifiant indirect : le nom d\'un établissement (soins, travail, scolarité) situe la personne et les personnes qui la connaissent.' },
+    profession: { label: 'Fonction rare ou publique', level: 'indirect', tag: 'profession', fixed: true, why: 'Identifiant indirect : une fonction rare ou publique rend la personne reconnaissable, surtout avec le lieu.' },
+    propre:     { label: 'Nom propre à vérifier', level: 'check', tag: 'Nom', why: 'À vérifier : mot avec majuscule non reconnu. Il peut s\'agir d\'un nom de personne, d\'un lieu, d\'une entreprise ou d\'un surnom.' },
+    manuel:     { label: 'Ajout manuel', level: 'direct', tag: 'Anonymisé', why: 'Passage que vous avez signalé.' }
+  };
+  var LEVEL_LABEL = { direct: 'Identifiant direct', indirect: 'Identifiant indirect', check: 'À vérifier' };
+  var LEVEL_RANK = { direct: 3, indirect: 2, check: 1 };
+
+  /* ------------------------------ Outils ------------------------------ */
+  var UP = 'A-ZÀ-ÖØ-Þ';
+  var LET = 'A-Za-zÀ-ÖØ-öø-ÿ';
+  function setOf(arr) { var s = Object.create(null); arr.forEach(function (x) { s[x] = true; }); return s; }
+  var PRENOMS = setOf(D.prenoms);
+  var VILLES = setOf(D.villes);
+  var SIGLES = setOf(D.sigles);
+  var COMMUNS = setOf(D.motsCommuns);
+  function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, "'").replace(/\s+/g, ' ').trim(); }
+  function capVariants(w) { var f = w.charAt(0); return '[' + f.toUpperCase() + f.toLowerCase() + ']' + w.slice(1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  var MONTH_RE = 'janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre';
+
+  /** Vrai si la position est un début de phrase ou de ligne (majuscule attendue). */
+  function atSentenceStart(text, i) {
+    var j = i - 1;
+    while (j >= 0 && (text[j] === ' ' || text[j] === '\t' || text[j] === ' ')) j--;
+    if (j < 0) return true;
+    return /[.!?…\n:;—–•*«"(\[-]/.test(text[j]);
+  }
+
+  function ageRange(n) {
+    if (n < 3) return 'moins de 3 ans';
+    if (n < 6) return '3-5 ans';
+    if (n < 12) return '6-11 ans';
+    if (n < 18) return '12-17 ans';
+    if (n >= 90) return '90 ans ou plus';
+    var d = Math.floor(n / 10) * 10;
+    return d + '-' + (d + 9) + ' ans';
+  }
+
+  /* ----------------------------- Détection ----------------------------- */
+  function detect(text) {
+    var found = [];
+    function add(start, end, cat, extra) {
+      if (end <= start) return;
+      var f = { start: start, end: end, cat: cat, text: text.slice(start, end) };
+      if (extra) for (var k in extra) f[k] = extra[k];
+      found.push(f);
+    }
+    function each(re, fn) { re.lastIndex = 0; var m; while ((m = re.exec(text))) { fn(m); if (m[0].length === 0) re.lastIndex++; } }
+
+    // Coordonnées et numéros
+    each(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, function (m) { add(m.index, m.index + m[0].length, 'courriel'); });
+    each(/\bhttps?:\/\/[^\s<>()]+|\bwww\.[^\s<>()]+/g, function (m) { add(m.index, m.index + m[0].length, 'url'); });
+    each(/(^|[\s(])(@[A-Za-z0-9_.]{3,})/g, function (m) { var s = m.index + m[1].length; add(s, s + m[2].length, 'url'); });
+    each(/(?:\+33[\s.]?|0033[\s.]?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b/g, function (m) { add(m.index, m.index + m[0].length, 'telephone'); });
+    each(/\b[12][\s.]?\d{2}[\s.]?(?:0[1-9]|1[0-2]|[2-9]\d)[\s.]?(?:\d{2}|2A|2B)[\s.]?\d{3}[\s.]?\d{3}(?:[\s.]?\d{2})?\b/g, function (m) { add(m.index, m.index + m[0].length, 'nir'); });
+    each(/\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,3})?\b/g, function (m) { add(m.index, m.index + m[0].length, 'iban'); });
+    each(/\b[A-Z]{2}-\d{3}-[A-Z]{2}\b/g, function (m) { add(m.index, m.index + m[0].length, 'immat'); });
+    var voies = ['rue', 'avenue', 'av.', 'boulevard', 'bd', 'place', 'chemin', 'allée', 'allee', 'impasse', 'route', 'quai', 'cours', 'square', 'résidence', 'lotissement', 'cité'].map(capVariants).join('|');
+    each(new RegExp('\\b\\d{1,4}(?:\\s?(?:bis|ter))?,?\\s+(?:' + voies + ')\\s+[^\\n,.;()]{2,50}', 'g'), function (m) { add(m.index, m.index + m[0].replace(/\s+$/, '').length, 'adresse'); });
+    each(new RegExp('\\b\\d{5}\\s+[' + UP + '][' + LET + '\'’-]+(?:\\s[' + UP + '][' + LET + '\'’-]+)?', 'g'), function (m) { add(m.index, m.index + m[0].length, 'adresse'); });
+
+    // Dates : « le 3 mars 2024 » devient « en mars 2024 » (généraliser) ou « le [date] » (pseudonymiser).
+    function addDate(s, e, gen) {
+      var pre = /\b(le|du|au)\s+$/i.exec(text.slice(Math.max(0, s - 4), s));
+      if (pre) add(s - pre[0].length, e, 'date', { gen: (pre[1].toLowerCase() === 'le' ? 'en ' : pre[1] + ' ') + gen, lead: pre[0] });
+      else add(s, e, 'date', { gen: gen, lead: '' });
+    }
+    function birthBefore(i) { return /(?:\bn[ée]e?s?|\bnaissance|\bDDN)\s*(?:le|en|:)?\s*$/i.test(text.slice(Math.max(0, i - 25), i)); }
+    each(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})\b/g, function (m) {
+      var mo = +m[2]; if (mo < 1 || mo > 12 || +m[1] < 1 || +m[1] > 31) return;
+      var y = m[3].length === 2 ? m[3] : m[3];
+      if (birthBefore(m.index)) add(m.index, m.index + m[0].length, 'naissance');
+      else addDate(m.index, m.index + m[0].length, (m[2].length === 1 ? '0' + m[2] : m[2]) + '/' + y);
+    });
+    each(new RegExp('\\b(1er|\\d{1,2})\\s+(' + MONTH_RE + ')\\s+(\\d{4})\\b', 'gi'), function (m) {
+      if (birthBefore(m.index)) add(m.index, m.index + m[0].length, 'naissance');
+      else addDate(m.index, m.index + m[0].length, m[2].toLowerCase() + ' ' + m[3]);
+    });
+    each(/\b(19|20)\d{2}\b/g, function (m) { if (birthBefore(m.index)) add(m.index, m.index + m[0].length, 'naissance'); });
+
+    // Âges
+    each(/\b(\d{1,3})\s?ans\b/g, function (m) {
+      var before = text.slice(Math.max(0, m.index - 22), m.index);
+      if (/(?:depuis|il y a|pendant|durant|dans|après|apres|avant|en|tous les|toutes les|ces|des|plus de|moins de|environ|pour|presque|près de|pres de)\s+$/i.test(before)) return;
+      if (/^\s*(?:de|d')\s/i.test(text.slice(m.index + m[0].length, m.index + m[0].length + 4))) return; // « 10 ans de mariage »
+      var n = +m[1]; if (n > 110) return;
+      add(m.index, m.index + m[0].length, 'age', { gen: ageRange(n) });
+    });
+
+    // Titres suivis d'un nom : « Mme Dupont », « Dr Martin »
+    each(new RegExp('\\b(?:M\\.|Mme\\.?|Mlle\\.?|Monsieur|Madame|Mademoiselle|Dr\\.?|Docteur|Pr\\.?|Professeur|Maître|Me)\\s+([' + UP + '](?:[' + LET + '\'’-]+|\\.)(?:\\s+[' + UP + '][' + LET + '\'’-]+)?)', 'g'), function (m) {
+      var s = m.index + m[0].length - m[1].length; add(s, s + m[1].length, 'nom');
+    });
+    // « s'appelle Lina », « surnommé Titi »
+    each(new RegExp('(?:s[\'’]appel(?:le|ait)|prénommée?|surnommée?|nommée?|appelée?)\\s+([' + UP + '][' + LET + '\'’-]+)', 'g'), function (m) {
+      var s = m.index + m[0].length - m[1].length; add(s, s + m[1].length, 'prenom');
+    });
+
+    // Établissements : « hôpital Saint-Joseph », « lycée Victor Hugo »
+    var etabs = ['hôpital', 'hopital', 'clinique', 'centre hospitalier', 'maternité', 'lycée', 'collège', 'école', 'université', 'faculté', 'crèche', 'mairie', 'entreprise', 'société', 'cabinet', 'association', 'caserne', 'prison', 'maison d\'arrêt', 'centre pénitentiaire', 'foyer', 'internat', 'EHPAD', 'CHU', 'CHRU', 'CHS', 'CMP', 'CMPP', 'CATTP', 'IME', 'ITEP', 'ESAT', 'IUT', 'IFSI'];
+    var etabAlt = etabs.map(function (w) { return /^[A-Z]+$/.test(w) ? w : capVariants(w); }).join('|');
+    each(new RegExp('(?<![' + LET + '])(' + etabAlt + ')(\\s+(?:de\\s+la\\s+|de\\s+l[\'’]|du\\s+|des\\s+|de\\s+|d[\'’])?)([' + UP + '][' + LET + '\'’-]*(?:\\s+(?:de\\s+|du\\s+|des\\s+|la\\s+|le\\s+)?[' + UP + '][' + LET + '\'’-]*)*)', 'g'), function (m) {
+      if (COMMUNS[m[3]] || SIGLES[m[3]]) return;
+      add(m.index, m.index + m[0].length, 'etab', { generic: m[1] });
+    });
+    // Employeur : « travaille chez Renault »
+    each(new RegExp('\\b(?:chez|employée? (?:par|chez)|salariée? (?:de|chez))\\s+([' + UP + '][' + LET + '&\'’-]+(?:\\s+[' + UP + '][' + LET + '&\'’-]+)*)', 'g'), function (m) {
+      if (PRENOMS[m[1].split(/\s+/)[0]] || COMMUNS[m[1]]) return;
+      var s = m.index + m[0].length - m[1].length; add(s, s + m[1].length, 'etab', { generic: 'son employeur' });
+    });
+
+    // Fonctions rares ou publiques
+    D.professions.forEach(function (p) {
+      var re = new RegExp('(^|[^' + LET + '])(' + (/^[A-Z]/.test(p) ? p : capVariants(p)) + ')(?=[^' + LET + ']|$)', 'g');
+      each(re, function (m) { var s = m.index + m[1].length; add(s, s + m[2].length, 'profession'); });
+    });
+
+    // Mots à majuscule : prénoms, noms, villes, noms propres inconnus
+    var wordRe = new RegExp('[' + UP + '][' + LET + '\'’-]*', 'g');
+    each(wordRe, function (m) {
+      var w = m[0].replace(/['’-]+$/, ''); var s = m.index; var e = s + w.length;
+      if (w.length < 2) return;
+      if (s > 0 && new RegExp('[' + LET + '0-9@]').test(text[s - 1])) return; // milieu de mot ou adresse
+      var start = atSentenceStart(text, s);
+      if (PRENOMS[w]) {
+        // Prénom suivi d'un nom de famille : « Marie Dupont », « Paul MARTIN »
+        var rest = text.slice(e);
+        var mm = new RegExp('^\\s+([' + UP + '][' + LET + '\'’-]+)').exec(rest);
+        if (mm && !COMMUNS[mm[1]] && !SIGLES[mm[1]] && !VILLES[mm[1]]) { add(s, e + mm[0].length, 'nom'); return; }
+        add(s, e, 'prenom'); return;
+      }
+      if (VILLES[w]) { add(s, e, 'ville'); return; }
+      if (SIGLES[w] || COMMUNS[w]) return;
+      if (/^[A-ZÀ-Þ'’-]+$/.test(w)) { if (w.length >= 3) add(s, e, 'propre'); return; } // NOM en capitales
+      if (start) return;
+      var before = text.slice(Math.max(0, s - 30), s);
+      if (/(?:\bà|\bhabite|\bvit|\bné|\bnée|originaire d[eu']|\bvers|près d[eu']|quartier( de)?|région( de)?|banlieue( de)?)\s*$/i.test(before)) { add(s, e, 'ville'); return; }
+      add(s, e, 'propre');
+    });
+
+    return resolveOverlaps(found);
+  }
+
+  /** Garde une détection par passage : la plus grave, puis la plus longue. */
+  function resolveOverlaps(list) {
+    // Un établissement ou une adresse englobe le nom qu'il contient (« école Jean Jaurès »).
+    list = list.filter(function (f) {
+      return !list.some(function (g) { return g !== f && (g.cat === 'etab' || g.cat === 'adresse') && g.start <= f.start && f.end <= g.end && (g.end - g.start) > (f.end - f.start); });
+    });
+    list.sort(function (a, b) {
+      return (LEVEL_RANK[CATS[b.cat].level] - LEVEL_RANK[CATS[a.cat].level]) || ((b.end - b.start) - (a.end - a.start)) || (a.start - b.start);
+    });
+    var kept = [];
+    list.forEach(function (f) {
+      for (var i = 0; i < kept.length; i++) { if (f.start < kept[i].end && kept[i].start < f.end) return; }
+      kept.push(f);
+    });
+    kept.sort(function (a, b) { return a.start - b.start; });
+    return kept;
+  }
+
+  /* --------------------------- Propositions --------------------------- */
+  function suggestionFor(f, mode, numbers) {
+    var c = CATS[f.cat];
+    if (f.cat === 'age') return f.gen;
+    if (f.cat === 'date') return mode === 'general' ? f.gen : (f.lead || '') + '[date]';
+    if (f.cat === 'etab' && mode === 'general') return f.generic === 'son employeur' ? '[employeur]' : f.generic;
+    if (f.cat === 'ville' && mode === 'general') return '[ville]';
+    if (f.cat === 'propre' && mode === 'general') return '[nom]';
+    if (c.fixed) return '[' + c.tag + ']';
+    var key = c.tag + '|' + norm(f.text);
+    if (!numbers.map[key]) { numbers.count[c.tag] = (numbers.count[c.tag] || 0) + 1; numbers.map[key] = numbers.count[c.tag]; }
+    var label = c.tag + ' ' + numbers.map[key];
+    if (f.cat === 'etab') return (f.generic === 'son employeur' ? '' : f.generic + ' ') + '[' + label + ']';
+    return '[' + label + ']';
+  }
+
+  /* ------------------------------- État ------------------------------- */
+  var state = { text: '', findings: [], mode: 'pseudo', active: -1 };
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('pa-input'), view = $('pa-view'), cards = $('pa-cards');
+
+  function refreshSuggestions() {
+    var numbers = { map: Object.create(null), count: Object.create(null) };
+    state.findings.forEach(function (f) {
+      var s = suggestionFor(f, state.mode, numbers);
+      if (!f.edited) f.fix = s;
+    });
+  }
+
+  function analyze() {
+    state.text = input.value;
+    if (!state.text.trim()) { toast('Collez d\'abord un texte.'); input.focus(); return; }
+    state.findings = detect(state.text).map(function (f, i) { f.id = i; f.status = 'pending'; return f; });
+    state.active = -1;
+    refreshSuggestions();
+    $('pa-step-input').classList.add('pa-hidden');
+    $('pa-step-review').classList.remove('pa-hidden');
+    $('pa-step-output').classList.remove('pa-hidden');
+    renderAll();
+    $('pa-step-review').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function outputText() {
+    var out = '', pos = 0;
+    state.findings.forEach(function (f) {
+      if (f.status !== 'applied') return;
+      out += state.text.slice(pos, f.start) + f.fix; pos = f.end;
+    });
+    return out + state.text.slice(pos);
+  }
+
+  /* ------------------------------ Rendu ------------------------------ */
+  function renderAll() { renderView(); renderCards(); renderOutput(); renderSummary(); }
+
+  function renderSummary() {
+    var n = { direct: 0, indirect: 0, check: 0 }, done = 0;
+    state.findings.forEach(function (f) { n[CATS[f.cat].level]++; if (f.status === 'applied') done++; });
+    $('pa-summary').textContent = state.findings.length
+      ? state.findings.length + ' passage(s) repéré(s) : ' + n.direct + ' direct(s), ' + n.indirect + ' indirect(s), ' + n.check + ' à vérifier · ' + done + ' corrigé(s)'
+      : 'Aucun passage repéré automatiquement. Relisez le texte et ajoutez vous-même les passages à anonymiser.';
+  }
+
+  function renderView() {
+    var html = '', pos = 0, t = state.text;
+    state.findings.forEach(function (f) {
+      if (f.start > pos) html += '<span data-s="' + pos + '">' + escapeHtml(t.slice(pos, f.start)) + '</span>';
+      var lvl = CATS[f.cat].level;
+      var cls = f.status === 'applied' ? 'pa-applied' : f.status === 'ignored' ? 'pa-ignored' : 'pa-' + lvl;
+      if (f.id === state.active) cls += ' pa-active';
+      var shown = f.status === 'applied' ? f.fix : f.text;
+      html += '<mark class="' + cls + '" data-id="' + f.id + '" data-s="' + f.start + '" data-e="' + f.end + '" data-applied="' + (f.status === 'applied' ? 1 : 0) + '" tabindex="0" title="' + escapeHtml(CATS[f.cat].label + (f.status === 'applied' ? ' — remplacé (original : ' + f.text + ')' : '')) + '">' + escapeHtml(shown) + '</mark>';
+      pos = f.end;
+    });
+    if (pos < t.length) html += '<span data-s="' + pos + '">' + escapeHtml(t.slice(pos)) + '</span>';
+    view.innerHTML = html;
+  }
+
+  function renderCards() {
+    if (!state.findings.length) { cards.innerHTML = '<p class="pa-summary">Rien à proposer. Sélectionnez un passage dans le texte puis « Ajouter la sélection ».</p>'; return; }
+    cards.innerHTML = state.findings.map(function (f) {
+      var c = CATS[f.cat], lvl = c.level;
+      var cls = 'pa-card pa-' + lvl + (f.status === 'applied' ? ' pa-is-applied' : '') + (f.status === 'ignored' ? ' pa-is-ignored' : '') + (f.id === state.active ? ' pa-active' : '');
+      var actions = f.status === 'pending'
+        ? '<button type="button" class="pa-small pa-primary" data-act="apply">Appliquer</button><button type="button" class="pa-small" data-act="ignore">Ignorer</button>'
+        : '<span class="pa-status' + (f.status === 'applied' ? ' ok' : '') + '">' + (f.status === 'applied' ? 'Corrigé' : 'Ignoré') + '</span><button type="button" class="pa-small" data-act="undo">Annuler</button>';
+      return '<div class="' + cls + '" data-id="' + f.id + '">'
+        + '<div class="pa-card-top"><span class="pa-badge pa-' + lvl + '">' + escapeHtml(LEVEL_LABEL[lvl]) + '</span><span class="pa-excerpt">« ' + escapeHtml(f.text) + ' »</span></div>'
+        + '<div class="pa-why"><strong>' + escapeHtml(c.label) + '.</strong> ' + escapeHtml(c.why.replace(/^[^:]+:\s*/, '').replace(/^./, function (x) { return x.toUpperCase(); })) + '</div>'
+        + '<div class="pa-fix"><label class="pa-inline">Remplacer par</label><input type="text" value="' + escapeHtml(f.fix) + '" aria-label="Correction proposée pour ' + escapeHtml(f.text) + '"' + (f.status === 'applied' ? ' disabled' : '') + '>' + actions + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderOutput() {
+    $('pa-output').textContent = outputText();
+    var rows = [], seen = Object.create(null);
+    state.findings.forEach(function (f) {
+      if (f.status !== 'applied') return;
+      var k = f.text + '→' + f.fix; if (seen[k]) return; seen[k] = true;
+      rows.push('<tr><td>' + escapeHtml(f.fix) + '</td><td>' + escapeHtml(f.text) + '</td><td>' + escapeHtml(CATS[f.cat].label) + '</td></tr>');
+    });
+    $('pa-map').innerHTML = rows.length
+      ? '<table class="pa-table"><thead><tr><th>Remplacement</th><th>Original</th><th>Type</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>'
+      : '<p class="pa-summary">Aucune correction appliquée pour l\'instant.</p>';
+  }
+
+  function setActive(id, scrollCard) {
+    state.active = id;
+    Array.prototype.forEach.call(root.querySelectorAll('.pa-active'), function (el) { el.classList.remove('pa-active'); });
+    var m = view.querySelector('mark[data-id="' + id + '"]'); if (m) m.classList.add('pa-active');
+    var c = cards.querySelector('.pa-card[data-id="' + id + '"]');
+    if (c) { c.classList.add('pa-active'); if (scrollCard) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    if (m && !scrollCard) m.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function byId(id) { for (var i = 0; i < state.findings.length; i++) if (state.findings[i].id === id) return state.findings[i]; return null; }
+
+  /* ---------------------------- Événements ---------------------------- */
+  view.addEventListener('click', function (e) {
+    var m = e.target.closest('mark'); if (!m) return;
+    setActive(+m.getAttribute('data-id'), true);
+  });
+  view.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'MARK') { e.preventDefault(); setActive(+e.target.getAttribute('data-id'), true); }
+  });
+  cards.addEventListener('click', function (e) {
+    var card = e.target.closest('.pa-card'); if (!card) return;
+    var f = byId(+card.getAttribute('data-id')); if (!f) return;
+    var act = e.target.getAttribute('data-act');
+    if (!act) { if (e.target.tagName !== 'INPUT') setActive(f.id, false); return; }
+    var inp = card.querySelector('input');
+    if (act === 'apply') { var v = inp.value; if (v !== f.fix) { f.fix = v; f.edited = true; } f.status = 'applied'; }
+    if (act === 'ignore') f.status = 'ignored';
+    if (act === 'undo') f.status = 'pending';
+    state.active = f.id;
+    renderAll();
+    var again = cards.querySelector('.pa-card[data-id="' + f.id + '"]'); if (again) again.scrollIntoView({ block: 'nearest' });
+  });
+  cards.addEventListener('input', function (e) {
+    if (e.target.tagName !== 'INPUT') return;
+    var f = byId(+e.target.closest('.pa-card').getAttribute('data-id'));
+    if (f) { f.fix = e.target.value; f.edited = true; }
+  });
+  cards.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); var b = e.target.parentNode.querySelector('[data-act="apply"]'); if (b) b.click(); }
+  });
+
+  $('pa-analyze').addEventListener('click', analyze);
+  $('pa-clear').addEventListener('click', function () { input.value = ''; input.focus(); });
+  $('pa-example').addEventListener('click', function () { input.value = EXAMPLE; input.focus(); });
+  $('pa-mode').addEventListener('change', function (e) {
+    state.mode = e.target.value;
+    if (state.findings.length) { refreshSuggestions(); renderAll(); }
+  });
+  $('pa-edit').addEventListener('click', function () {
+    input.value = state.text;
+    $('pa-step-review').classList.add('pa-hidden');
+    $('pa-step-output').classList.add('pa-hidden');
+    $('pa-step-input').classList.remove('pa-hidden');
+    input.focus();
+  });
+  $('pa-apply-all').addEventListener('click', function () {
+    state.findings.forEach(function (f) { if (f.status === 'pending') f.status = 'applied'; });
+    renderAll(); toast('Toutes les propositions en attente sont appliquées.');
+  });
+  $('pa-reset-all').addEventListener('click', function () {
+    state.findings.forEach(function (f) { f.status = 'pending'; });
+    renderAll();
+  });
+
+  /** Position dans le texte d'origine d'un point de sélection dans la vue. */
+  function offsetOf(node, off, isEnd) {
+    var el = node.nodeType === 3 ? node.parentNode : node;
+    if (el === view) { var child = view.childNodes[off] || null; if (!child) return state.text.length; el = child; off = 0; }
+    var seg = el.closest ? el.closest('[data-s]') : null;
+    if (!seg) return null;
+    if (seg.getAttribute('data-applied') === '1') return isEnd ? +seg.getAttribute('data-e') : +seg.getAttribute('data-s');
+    return +seg.getAttribute('data-s') + (node.nodeType === 3 ? off : 0);
+  }
+  $('pa-add-selection').addEventListener('click', function () {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !view.contains(sel.anchorNode)) { toast('Sélectionnez d\'abord un passage dans le texte analysé.'); return; }
+    var r = sel.getRangeAt(0);
+    var a = offsetOf(r.startContainer, r.startOffset, false), b = offsetOf(r.endContainer, r.endOffset, true);
+    if (a === null || b === null || b <= a) { toast('Sélection impossible à situer : sélectionnez un passage plus simple.'); return; }
+    var piece = state.text.slice(a, b).trim(); if (!piece) return;
+    a = state.text.indexOf(piece, a); b = a + piece.length;
+    // Toutes les occurrences du même passage
+    var ranges = [], i = state.text.indexOf(piece);
+    while (i !== -1) { ranges.push([i, i + piece.length]); i = state.text.indexOf(piece, i + piece.length); }
+    var nextId = state.findings.reduce(function (mx, f) { return Math.max(mx, f.id); }, -1) + 1;
+    ranges.forEach(function (rg) {
+      state.findings = state.findings.filter(function (f) { return !(f.start < rg[1] && rg[0] < f.end); });
+      state.findings.push({ id: nextId++, start: rg[0], end: rg[1], cat: 'manuel', text: piece, status: 'pending' });
+    });
+    state.findings.sort(function (x, y) { return x.start - y.start; });
+    refreshSuggestions(); sel.removeAllRanges(); renderAll();
+    toast(ranges.length > 1 ? ranges.length + ' occurrences ajoutées.' : 'Passage ajouté.');
+  });
+
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return fallbackCopy(t); });
+    return Promise.resolve(fallbackCopy(t));
+  }
+  function fallbackCopy(t) {
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } document.body.removeChild(ta); return ok;
+  }
+  function download(name, content, type) {
+    var blob = new Blob([content], { type: type + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+  }
+  $('pa-copy').addEventListener('click', function () {
+    var pending = state.findings.filter(function (f) { return f.status === 'pending'; }).length;
+    copyText(outputText()).then(function (ok) { toast(ok ? (pending ? 'Texte copié. Attention : ' + pending + ' passage(s) non traité(s).' : 'Texte anonymisé copié.') : 'Copie impossible : sélectionnez le texte et faites Ctrl+C.'); });
+  });
+  $('pa-download').addEventListener('click', function () { download('texte-anonymise.txt', outputText(), 'text/plain'); });
+  $('pa-download-map').addEventListener('click', function () {
+    var lines = ['Remplacement;Original;Type'];
+    state.findings.forEach(function (f) { if (f.status === 'applied') lines.push([f.fix, f.text, CATS[f.cat].label].map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(';')); });
+    download('table-de-correspondance.csv', '﻿' + lines.join('\r\n'), 'text/csv');
+  });
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('pa-toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+
+  var EXAMPLE = 'Note de supervision — vignette fictive\n\n'
+    + 'Mme Claire Durand, 37 ans, née le 14/02/1988, consulte depuis 2 ans au CMP de Villeurbanne. Elle est institutrice à l\'école Jean Jaurès et vit à Lyon avec son compagnon Thomas et leur fille Inès.\n'
+    + 'Hospitalisée à l\'hôpital Saint-Joseph le 3 mars 2024 après une tentative de suicide, elle a été suivie par le Dr Bernard. '
+    + 'Elle rapporte un conflit avec sa mère, qui travaille chez Renault, et une grande peur d\'être abandonnée.\n'
+    + 'Contact : 06 12 34 56 78 — claire.durand@exemple.fr — 12 rue des Lilas, 69003 Lyon.\n'
+    + 'Son frère, maire d\'une petite commune, la soutient.';
+
+  // Exposé pour les tests
+  root.__psyanon = { detect: detect, state: state, analyze: analyze, outputText: outputText };
+})();
+</script>
+</body>
+</html>
