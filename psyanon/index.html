@@ -281,7 +281,28 @@ var PSYANON_DATA = (function () {
     'pilote de ligne', 'astronaute', 'chef étoilé', 'cheffe étoilée'
   ];
 
-  return { prenoms: prenoms, villes: villes, sigles: sigles, motsCommuns: motsCommuns, professions: professions };
+  // Mots courants en début de phrase ou de rubrique, à ne pas prendre pour des noms.
+  var debuts = (
+    'je tu il elle on nous vous ils elles ce cela ceci ça celui celle ceux celles qui que quoi dont où quel quelle quels quelles lequel laquelle tout toute tous toutes rien personne chacun chacune aucun aucune autre autres certains certaines plusieurs quelque quelques quelqu\'un même mêmes tel telle ' +
+    'le la les un une des du de au aux cet cette ces son sa ses mon ma mes ton ta tes leur leurs notre nos votre vos deux trois quatre cinq six sept huit neuf dix premier première deuxième troisième dernier dernière ' +
+    'et ou mais donc car or ni si quand comme lorsque puisque quoique bien alors ainsi aussi puis ensuite enfin après avant depuis pendant durant selon sans avec pour par sur sous chez vers entre malgré contre dans dès jusque hors sauf voici voilà parmi outre envers en à ' +
+    'aujourd\'hui hier demain maintenant parfois souvent toujours jamais encore déjà bientôt tard tôt peu beaucoup trop très plus moins assez presque environ autant tant ici là ailleurs dehors oui non peut-être sinon cependant pourtant néanmoins toutefois surtout plutôt soudain ensemble quant concernant suite vu grâce faute afin ' +
+    'est sont a ont était étaient avait avaient sera fait faire dit dire peut doit faut semble reste vient va voit pense parle vit être avoir aller voir revoir prévoir proposer reprendre poursuivre discuter explorer travailler noter rappeler vérifier demander éviter ' +
+    'homme femme enfant enfants adolescent adolescente adulte bébé garçon fille fils père mère parent parents frère sœur soeur frères sœurs mari épouse époux conjoint conjointe compagnon compagne ami amie amis couple famille grand-mère grand-père oncle tante cousin cousine bonjour merci bref attention ' +
+    'début fin suite reprise retour bilan compte compte-rendu rendu résumé rappel objet objectif objectifs but buts thème thèmes thématique sujet titre date lieu heure durée fréquence âge sexe nom prénom adresse contact téléphone courriel mail email profession métier travail emploi études école scolarité logement situation statut ' +
+    'demande plainte plaintes symptôme symptômes signe signes trouble troubles diagnostic diagnostics traitement traitements médicament médicaments posologie ordonnance hospitalisation urgence urgences crise crises suivi soin soins thérapie psychothérapie séances consultation consultations rendez-vous absence absences présence arrêt groupe atelier équipe supervision intervision vignette cas histoire anamnèse biographie enfance adolescence naissance grossesse deuil rupture séparation divorce mariage décès accident ' +
+    'angoisse angoisses anxiétés tristesse colère peur peurs honte culpabilité joie fatigue sommeil insomnie insomnies cauchemar cauchemars rêve rêves appétit poids douleur douleurs humeur affect affects émotion émotions pensée pensées idée idées discours langage contact regard attitude comportement comportements conduite conduites corps mémoire délire hallucinations tabac alcool cannabis jeu jeux ressources ressource force forces limites limite alliance conflit conflits désir dyade dyades clivage déni projection refoulement interprétation intervention interventions clarification confrontation élaboration question questions réponse réponses remarque remarques commentaire commentaires exemple exemples point points piste pistes problème problèmes projet projets facteur facteurs niveau partie étape phase semaine mois année jour jours matin soir nuit week-end vacances aide appel lettre test tests score scores échelle dossier page source sources ' +
+    'grand grande petit petite bon bonne mauvais mauvaise nouveau nouvelle vieux vieille jeune seul seule triste calme anxieux anxieuse célibataire veuf veuve sensible important importante possible impossible difficile facile né née pas suicide prochain prochaine vécu repli écoute doute doutes vie rythme silence évoque raconte décrit souffre mange dort reprend refuse accepte rapporte exprime explique arrive revient consulte pleure rit sourit joue boit fume prend perd perte pertes manque besoin besoins envie envies désirs choix souci soucis stress choc trauma traumas traumatisme abandon rejet attente attentes espoir espoirs effet effets cause causes origine origines lien liens style mode modes type types usage usages scène scènes souvenir souvenirs image images voix ton tenue mots mot phrase regards gestes geste retrait retraits vide ennui dégoût haine amour jalousie envieux estime confiance méfiance doublé double court courte long longue fort forte faible léger légère net nette stable instable actif passif sommaire retard retards retour départ départs annulation report reporté fumeur fumeuse cours stage stages examen examens mémoire master licence concours chômage argent dettes loyer maison appartement voiture téléphone écran écrans réseaux internet sport musique lecture film films livre livres repas crises nausées vertiges migraine migraines maux mal santé médecin psychiatre psychologue infirmier infirmière médecine chirurgie ' +
+    'vingt trente quarante cinquante cent onze douze treize quatorze quinze seize ouvrier ouvrière étudiant étudiante lycéen lycéenne collégien collégienne élève employé cadre retraité chômeur artisan enseignant enseignante professeur aide-soignant aide-soignante éducateur éducatrice interdit interdits loyauté loyautés larmes pleur pleurs accès rougeur rougeurs cicatrice cicatrices passage passages rapport rapports tentative tentatives inquiétude inquiétudes contre-attitude tendu tendue souriant souriante fuite fuites plaisir plaisirs récit récits rancœur rancune regret regrets remords reproche reproches secret secrets mensonge mensonges panique phobie phobies obsession obsessions compulsion compulsions rituel rituels manie dépression burn-out épuisement apathie anhédonie aboulie euphorie irritabilité agressivité violence violences insulte insultes menace menaces bagarre dispute disputes tension tensions blessure blessures scarification scarifications brûlure automutilation automutilations tics tic bégaiement tremblement tremblements sueurs palpitations maigreur boulimie anorexie vomissements jeûne régime alimentation hygiène toilette habillement apparence allure posture mimique mimiques visage yeux mains débit rythme volume logorrhée cours flux contenu forme fond sens signification fantasme fantasmes scénario schéma schémas croyance croyances valeur valeurs règle règles loi norme normes idéal surmoi moi ça pulsion pulsions investissement identité image narcissisme attachement autonomie autorité obéissance opposition soumission emprise contrôle lâcher-prise maîtrise exigence exigences perfectionnisme réussite échec échecs succès performance performances concentration attention motivation curiosité créativité imaginaire symbolisation mentalisation empathie pair pairs copain copine copains copines collègue collègues voisin voisine patron chef équipe classe fratrie aîné aînée cadet cadette benjamine jumeau jumelle beau-père belle-mère beau-frère belle-sœur grands-parents beaux-parents arrière-grand-mère marraine parrain bébés histoire passé présent futur avenir vécus évènement évènements événement événements épisode épisodes période périodes antécédent terrain hérédité génogramme milieu environnement entourage voisinage quartier ville campagne village pays exil voyage voyages déménagement déménagements but moyens moyen méthode méthodes outil outils technique techniques exercice exercices tâche tâches consigne consignes jeu-vidéo partie parties avatar avatars manette écran console objectifs indication indications contre-indication règlement paiement tarif contrat horaires horaire porte bureau salle fauteuil divan chaise fenêtre première seconde second suivant suivante précédent précédente actuel actuelle ancien ancienne ouvert ouverte fermé calme agité agitée lent lente rapide vif vive froid froide chaud distant distante proche absent absente mutique logorrhéique coopérant coopérante réticent réticente ponctuel ponctuelle orienté cohérent cohérente confus confuse nombreux nombreuses divers diverses quasi vraiment tellement davantage tantôt aussitôt autrefois jadis naguère désormais dorénavant auparavant dessus dessous derrière devant autour partout nulle lors retours colère colères réveil réveils crainte craintes mépris gêne lapsus humour attaque attaques procédure garde solitude sortie sorties loisir loisirs nuits accord accords oubli oublis appels sevrage rechute rechutes pudeur ' +
+    ' venu venue arrivé suivi pris prise mis mise '
+  ).trim().split(/\s+/);
+
+  // Prénoms qui sont aussi des mots courants : signalés sans majuscule seulement après « mon fils », « s'appelle »…
+  var prenomsAmbigus = (
+    'rose claire blanche aimée victoire clémence constance line lise marine marguerite capucine violette jade angélique valentine valentin aurore diane manuel olivier pierre romain germain maxime charlotte madeleine max li raj mei anton laure lila flora colombe ève eve ange martin robin robert jules guy gilles victor christian ali lou lana maria solène mariam tom marin clément juste florent denis marc luc axel'
+  ).split(/\s+/);
+
+  return { debuts: debuts, prenomsAmbigus: prenomsAmbigus, prenoms: prenoms, villes: villes, sigles: sigles, motsCommuns: motsCommuns, professions: professions };
 })();
 
 /* Psyanon — repérage des passages identifiants, explications et corrections.
@@ -327,6 +348,33 @@ var PSYANON_DATA = (function () {
   function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, "'").replace(/\s+/g, ' ').trim(); }
   function capVariants(w) { var f = w.charAt(0); return '[' + f.toUpperCase() + f.toLowerCase() + ']' + w.slice(1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var PRENOMS_NORM = setOf(D.prenoms.filter(Boolean).map(norm));
+  var AMBIGUS = setOf(D.prenomsAmbigus.map(norm));
+  var DEBUTS = setOf(D.debuts.concat(D.motsCommuns).map(norm));
+  // Verbes qui suivent volontiers un nom de personne : « Kermadec consulte », « Petit a dit ».
+  var VERBE_SUJET = /^\s+(?:ne\s+|n['’]|se\s+|s['’]|me\s+|m['’]|lui\s+|y\s+|en\s+|l['’]|nous\s+|leur\s+)*(?:a|est|était|avait|sera|aura|va|vient|veut|peut|doit|sait|dit|fait|vit|voit|croit|sent|part|prend|souffre|consulte|consultait|parle|parlait|raconte|rapporte|évoque|décrit|explique|pense|pleure|rit|refuse|accepte|demande|répond|arrive|revient|reste|semble|paraît|présente|exprime|travaille|habite|appelle|envoie|dort|mange|boit|joue|craint|aime|déteste|reconnaît|associe|critique|idéalise|quitte|rencontre|reprend|arrête|commence|continue|souhaite|vivait|disait|venait|allait|faisait|voulait|pouvait|devait)(?![A-Za-zÀ-ÖØ-öø-ÿ'’])/;
+  // Terminaisons de noms communs, participes et adverbes : « Hospitalisée… », « Récemment… ».
+  var TERMINAISON = /(?:ment|ments|tion|tions|sion|sions|ité|ités|isme|ismes|ance|ances|ence|ences|ée|ées|é|és|ique|iques|euse|euses|able|ables|ible|ibles)$/;
+  // « Explorer le transfert », « Maintenir son cadre » : infinitif suivi d'un déterminant.
+  var INFINITIF = /(?:er|ir|re)$/, DETERMINANT = /^\s+(?:l['’]|(?:le|la|les|un|une|des|du|de|son|sa|ses|ce|cet|cette|ces|à|au|aux)\s)/;
+
+  // Noms de famille fréquents qui sont aussi des mots courants : signalés devant un verbe.
+  var NOMS_COURANTS = setOf(['petit', 'grand', 'durant', 'jeune', 'bon', 'long', 'fort', 'court', 'premier', 'mari', 'pere', 'loyer']);
+  var ACCENT = /[^\x00-\x7F]/;
+  /** Prénom de la liste, à la casse près ; un accent oublié est toléré (« helene »), un accent en trop non (« marié »). */
+  var PRENOMS_BAS = setOf(D.prenoms.filter(Boolean).map(function (x) { return x.toLowerCase(); }));
+  function estPrenom(w) { return !!(PRENOMS_BAS[w.toLowerCase()] || (!ACCENT.test(w) && PRENOMS_NORM[norm(w)])); }
+
+  /** Mot inconnu en début de phrase : 2 = nom probable (suivi d'un verbe ou d'un âge), 1 = à vérifier, 0 = mot courant. */
+  function nomProbableEnDebut(w, suite) {
+    var m = /^(?:l|d|j|c|n|s|m|t|qu|jusqu|lorsqu|puisqu|quoiqu)['’](.*)$/i.exec(w);
+    if (m) { if (!/^[A-ZÀ-ÖØ-Þ]/.test(m[1])) return 0; w = m[1]; }
+    if (/-(?:t-)?(?:je|tu|il|elle|on|nous|vous|ils|elles|ce|là|ci|même|mêmes)$/i.test(w)) return 0;
+    if (DEBUTS[norm(w)]) return NOMS_COURANTS[norm(w)] && VERBE_SUJET.test(suite) ? 2 : 0;
+    if (VERBE_SUJET.test(suite) || /^\s*[,(]\s*\d{1,3}\s?ans/.test(suite)) return 2;
+    if (INFINITIF.test(w) && DETERMINANT.test(suite)) return 0;
+    return TERMINAISON.test(w.toLowerCase()) ? 0 : 1;
+  }
   var MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   var MONTH_RE = 'janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre';
 
@@ -434,7 +482,7 @@ var PSYANON_DATA = (function () {
       if (w.length < 2) return;
       if (s > 0 && new RegExp('[' + LET + '0-9@]').test(text[s - 1])) return; // milieu de mot ou adresse
       var start = atSentenceStart(text, s);
-      if (PRENOMS[w]) {
+      if (PRENOMS[w] || (estPrenom(w) && !COMMUNS[w] && !SIGLES[w])) {
         // Prénom suivi d'un nom de famille : « Marie Dupont », « Paul MARTIN »
         var rest = text.slice(e);
         var mm = new RegExp('^\\s+([' + UP + '][' + LET + '\'’-]+)').exec(rest);
@@ -444,10 +492,22 @@ var PSYANON_DATA = (function () {
       if (VILLES[w]) { add(s, e, 'ville'); return; }
       if (SIGLES[w] || COMMUNS[w]) return;
       if (/^[A-ZÀ-Þ'’-]+$/.test(w)) { if (w.length >= 3) add(s, e, 'propre'); return; } // NOM en capitales
-      if (start) return;
+      if (start) {
+        var p = nomProbableEnDebut(w, text.slice(e, e + 60));
+        if (p) add(s, e, 'propre', { douteux: p === 1 });
+        return;
+      }
       var before = text.slice(Math.max(0, s - 30), s);
       if (/(?:\bà|\bhabite|\bvit|\bné|\bnée|originaire d[eu']|\bvers|près d[eu']|quartier( de)?|région( de)?|banlieue( de)?)\s*$/i.test(before)) { add(s, e, 'ville'); return; }
       add(s, e, 'propre');
+    });
+
+    // Prénoms écrits sans majuscule : « elle parle de sophie », « son fils pierre »
+    each(new RegExp('(?<![' + LET + '0-9@._\'’-])[a-zß-öø-ÿ][' + LET + '-]+(?![' + LET + '0-9@])', 'g'), function (m) {
+      var n = norm(m[0]);
+      if (n.length < 3 || !estPrenom(m[0])) return;
+      if (AMBIGUS[n] && !/(?:\b(?:fils|fille|mari|femme|compagnon|compagne|conjointe?|amie?|cousine?|oncle|tante|prénommée?|surnommée?)|(?:frère|sœur|soeur|père|mère|épouse|époux)|appel(?:le|ait))\s*,?\s*$/i.test(text.slice(Math.max(0, m.index - 25), m.index))) return;
+      add(m.index, m.index + m[0].length, 'prenom');
     });
 
     return resolveOverlaps(found);
@@ -633,8 +693,10 @@ var PSYANON_DATA = (function () {
     input.focus();
   });
   $('pa-apply-all').addEventListener('click', function () {
-    state.findings.forEach(function (f) { if (f.status === 'pending') f.status = 'applied'; });
-    renderAll(); toast('Toutes les propositions en attente sont appliquées.');
+    // Les mots douteux en début de phrase restent à décider un par un.
+    var reste = 0;
+    state.findings.forEach(function (f) { if (f.status !== 'pending') return; if (f.douteux) reste++; else f.status = 'applied'; });
+    renderAll(); toast(reste ? 'Propositions appliquées. ' + reste + ' mot(s) à vérifier vous-même : appliquez ou ignorez.' : 'Toutes les propositions en attente sont appliquées.');
   });
   $('pa-reset-all').addEventListener('click', function () {
     state.findings.forEach(function (f) { f.status = 'pending'; });
